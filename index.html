@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vardaan Saxena — Cybersecurity & Design</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --accent: #00f5a0;
+    --accent2: #7b61ff;
+    --text: #e8e8f0;
+    --muted: #5a5a72;
+    --border: #1e1e2e;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* GRID BACKGROUND */
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,160,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 60px;
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,15,0.8);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+
+  .nav-logo span { color: var(--accent2); }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 60px;
+  }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 100px;
+    max-width: none;
+  }
+
+  .hero-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 60px;
+    width: 100%;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(52px, 8vw, 100px);
+    line-height: 0.95;
+    letter-spacing: -3px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  h1 .line2 {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--muted);
+  }
+
+  h1 .accent { color: var(--accent); }
+
+  .hero-desc {
+    max-width: 520px;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+  }
+
+  .btn-primary:hover {
+    background: transparent;
+    color: var(--accent);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* SCANNER LINE */
+  .scanner {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: scan 4s linear infinite;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  @keyframes scan {
+    0% { top: 0; }
+    100% { top: 100%; }
+  }
+
+  /* SECTION HEADINGS */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(36px, 5vw, 56px);
+    letter-spacing: -2px;
+    margin-bottom: 48px;
+    line-height: 1;
+  }
+
+  /* ABOUT */
+  #about {
+    padding-top: 140px;
+    padding-bottom: 100px;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .about-text p {
+    color: var(--muted);
+    margin-bottom: 16px;
+    line-height: 1.9;
+  }
+
+  .about-text p strong { color: var(--text); }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .stat {
+    background: var(--surface);
+    padding: 28px;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 42px;
+    color: var(--accent);
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* EXPERIENCE */
+  #experience {
+    padding-top: 100px;
+    padding-bottom: 100px;
+  }
+
+  .exp-item {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 40px;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .exp-item::before {
+    content: '';
+    position: absolute;
+    left: 170px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .exp-date {
+    font-size: 11px;
+    color: var(--muted);
+    padding-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  .exp-role {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .exp-company {
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .exp-list {
+    list-style: none;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .exp-list li {
+    padding-left: 16px;
+    position: relative;
+    margin-bottom: 6px;
+  }
+
+  .exp-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  /* SKILLS */
+  #skills {
+    padding-top: 100px;
+    padding-bottom: 100px;
+  }
+
+  .skills-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .skill-block {
+    background: var(--surface);
+    padding: 28px;
+    transition: background 0.2s;
+  }
+
+  .skill-block:hover {
+    background: rgba(0,245,160,0.05);
+  }
+
+  .skill-block-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag {
+    font-size: 11px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .tag:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* PROJECTS */
+  #projects {
+    padding-top: 100px;
+    padding-bottom: 100px;
+  }
+
+  .project-card {
+    display: grid;
+    grid-template-columns: 60px 1fr auto;
+    align-items: center;
+    gap: 32px;
+    padding: 32px;
+    border: 1px solid var(--border);
+    margin-bottom: 1px;
+    background: var(--surface);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.2s;
+    transform-origin: bottom;
+  }
+
+  .project-card:hover { border-color: rgba(0,245,160,0.3); }
+  .project-card:hover::before { transform: scaleY(1); }
+
+  .project-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 36px;
+    color: var(--border);
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+
+  .project-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .project-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .project-tech {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tech-pill {
+    font-size: 10px;
+    padding: 3px 8px;
+    background: rgba(0,245,160,0.08);
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* EDUCATION */
+  #education {
+    padding-top: 100px;
+    padding-bottom: 100px;
+  }
+
+  .edu-timeline {
+    position: relative;
+    padding-left: 32px;
+  }
+
+  .edu-timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 8px; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .edu-item {
+    position: relative;
+    margin-bottom: 40px;
+  }
+
+  .edu-item::before {
+    content: '';
+    position: absolute;
+    left: -36px;
+    top: 8px;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .edu-degree {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+
+  .edu-school {
+    font-size: 12px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .edu-year {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* CERTIFICATIONS */
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-top: 60px;
+  }
+
+  .cert-item {
+    background: var(--surface);
+    padding: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .cert-icon {
+    font-size: 20px;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .cert-name {
+    font-size: 13px;
+    color: var(--text);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .cert-org {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* CONTACT */
+  #contact {
+    padding-top: 100px;
+    padding-bottom: 140px;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .contact-intro {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 42px;
+    letter-spacing: -2px;
+    line-height: 1.1;
+    margin-bottom: 24px;
+  }
+
+  .contact-intro .hi { color: var(--accent); }
+
+  .contact-text {
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 40px;
+  }
+
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+
+  .contact-link:hover {
+    color: var(--accent);
+    border-color: rgba(0,245,160,0.3);
+    background: rgba(0,245,160,0.04);
+  }
+
+  .contact-link-icon {
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+  }
+
+  /* TERMINAL CARD */
+  .terminal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0;
+    overflow: hidden;
+  }
+
+  .terminal-header {
+    background: var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f56; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #27c93f; }
+
+  .terminal-body {
+    padding: 24px;
+    font-size: 13px;
+    line-height: 2;
+  }
+
+  .terminal-line { display: flex; gap: 8px; }
+  .prompt { color: var(--accent); user-select: none; }
+  .cmd { color: var(--accent2); }
+  .output { color: var(--muted); padding-left: 16px; }
+  .cursor {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: var(--accent);
+    animation: blink 1s infinite;
+    vertical-align: middle;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 24px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: none;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s, transform 0.7s;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* SELECTION */
+  ::selection { background: var(--accent); color: #000; }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 0 24px; }
+    .hero-inner { padding: 0 24px; }
+    .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+    .skills-container { grid-template-columns: 1fr 1fr; }
+    .cert-grid { grid-template-columns: 1fr; }
+    .exp-item { grid-template-columns: 1fr; }
+    .exp-item::before { display: none; }
+    footer { flex-direction: column; gap: 8px; text-align: center; padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<nav>
+  <div class="nav-logo">V<span>.</span>SAXENA</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div id="hero" style="position:relative; overflow:hidden;">
+  <div class="scanner"></div>
+  <div class="hero-inner">
+    <div class="hero-tag">Available for Internships & Opportunities</div>
+    <h1>
+      VARDAAN<br>
+      <span class="line2">SAXENA</span>
+    </h1>
+    <p class="hero-desc">
+      Cybersecurity student & creative technologist — building secure systems by day,
+      crafting pixel-perfect interfaces by night. B.Tech CSE @ IILM University.
+    </p>
+    <div class="hero-cta">
+      <a href="#contact" class="btn btn-primary">Get In Touch →</a>
+      <a href="#projects" class="btn btn-ghost">View Projects</a>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">01 — About</div>
+  <h2>Who I Am</h2>
+  <div class="about-grid">
+    <div class="about-text fade-in">
+      <p>I'm a <strong>motivated and analytical Cybersecurity student</strong> at IILM University, Greater Noida with hands-on experience in network security, vulnerability assessment, and incident response.</p>
+      <p>Beyond security, I have a genuine passion for <strong>graphic design and UI</strong> — having worked as a Graphic Design Intern and Freelance Designer, I bridge the gap between secure systems and beautiful interfaces.</p>
+      <p>I'm eager to apply my technical skills continuously and help organizations maintain <strong>secure, resilient, and well-designed systems</strong>.</p>
+    </div>
+    <div class="fade-in">
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-num">2+</div>
+          <div class="stat-label">Internships</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">3+</div>
+          <div class="stat-label">Certifications</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">CSE</div>
+          <div class="stat-label">B.Tech Major</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">2027</div>
+          <div class="stat-label">Graduating</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label">02 — Experience</div>
+  <h2>Work History</h2>
+
+  <div class="exp-item fade-in">
+    <div class="exp-date">June 2025<br>— July 2025</div>
+    <div>
+      <div class="exp-role">Graphic Design Intern</div>
+      <div class="exp-company">Chapter Circle (Startup)</div>
+      <ul class="exp-list">
+        <li>Designed cover pages, logos and thumbnails for digital content</li>
+        <li>Assisted in script writing for books and their narrations</li>
+        <li>Created user-friendly UI with engaging front and features</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="exp-item fade-in">
+    <div class="exp-date">June 2025</div>
+    <div>
+      <div class="exp-role">Freelance Graphic & UI Designer</div>
+      <div class="exp-company">Self-Employed</div>
+      <ul class="exp-list">
+        <li>Created videos, animations and thumbnails for clients across different domains</li>
+        <li>Designed visually appealing graphics and layouts to match client branding</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="exp-item fade-in">
+    <div class="exp-date">Ongoing</div>
+    <div>
+      <div class="exp-role">Anchor — Impact Lecture Team</div>
+      <div class="exp-company">IILM University</div>
+      <ul class="exp-list">
+        <li>Led a student initiative that increased peer engagement through a campus-based social platform</li>
+        <li>Developed effective time management while balancing academics and social responsibilities</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">03 — Skills</div>
+  <h2>Technical Arsenal</h2>
+  <div class="skills-container fade-in">
+    <div class="skill-block">
+      <div class="skill-block-title">Languages</div>
+      <div class="skill-tags">
+        <span class="tag">C</span>
+        <span class="tag">Java</span>
+        <span class="tag">Python</span>
+        <span class="tag">JavaScript</span>
+        <span class="tag">HTML</span>
+        <span class="tag">CSS</span>
+      </div>
+    </div>
+    <div class="skill-block">
+      <div class="skill-block-title">Security</div>
+      <div class="skill-tags">
+        <span class="tag">Network Security</span>
+        <span class="tag">Vuln Assessment</span>
+        <span class="tag">Incident Response</span>
+        <span class="tag">Risk Management</span>
+        <span class="tag">Threat Mitigation</span>
+      </div>
+    </div>
+    <div class="skill-block">
+      <div class="skill-block-title">Design</div>
+      <div class="skill-tags">
+        <span class="tag">UI Design</span>
+        <span class="tag">Graphic Design</span>
+        <span class="tag">Animation</span>
+        <span class="tag">Branding</span>
+        <span class="tag">Thumbnails</span>
+      </div>
+    </div>
+    <div class="skill-block">
+      <div class="skill-block-title">Tools & DB</div>
+      <div class="skill-tags">
+        <span class="tag">Git</span>
+        <span class="tag">GitHub</span>
+        <span class="tag">VS Code</span>
+        <span class="tag">MySQL</span>
+        <span class="tag">DSA</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">04 — Projects</div>
+  <h2>Things I've Built</h2>
+
+  <div class="project-card fade-in">
+    <div class="project-num">01</div>
+    <div>
+      <div class="project-name">Colour Changing Game</div>
+      <div class="project-desc">A fun reflex-based web game that challenges the player's focus and reflexes. Built with scope for future enhancements including leaderboards, difficulty levels, and online deployment.</div>
+      <div class="project-tech">
+        <span class="tech-pill">HTML</span>
+        <span class="tech-pill">CSS</span>
+        <span class="tech-pill">JavaScript</span>
+        <span class="tech-pill">Python</span>
+      </div>
+    </div>
+    <div style="color: var(--muted); font-size: 24px;">→</div>
+  </div>
+</section>
+
+<!-- EDUCATION & CERTS -->
+<section id="education">
+  <div class="section-label">05 — Education</div>
+  <h2>Background</h2>
+
+  <div class="edu-timeline fade-in">
+    <div class="edu-item">
+      <div class="edu-degree">B.Tech — Computer Science & Engineering</div>
+      <div class="edu-school">IILM University, Greater Noida</div>
+      <div class="edu-year">2023 — 2027 (In Progress)</div>
+    </div>
+    <div class="edu-item">
+      <div class="edu-degree">12th Class</div>
+      <div class="edu-school">St. Mary's Christian School</div>
+      <div class="edu-year">2022 — 2023</div>
+    </div>
+    <div class="edu-item">
+      <div class="edu-degree">10th Class</div>
+      <div class="edu-school">St. Mary's Christian School</div>
+      <div class="edu-year">2020 — 2021</div>
+    </div>
+  </div>
+
+  <div class="section-label" style="margin-top: 60px;">Certifications</div>
+  <div class="cert-grid fade-in">
+    <div class="cert-item">
+      <div class="cert-icon">🐍</div>
+      <div>
+        <div class="cert-name">Python Programming</div>
+        <div class="cert-org">Infosys Spring Board · April 2024 · Virtual</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-icon">🗄️</div>
+      <div>
+        <div class="cert-name">Database Design</div>
+        <div class="cert-org">Infosys Spring Board · Dec 2024 · Virtual</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-icon">🔒</div>
+      <div>
+        <div class="cert-name">Cybersecurity Course</div>
+        <div class="cert-org">Certification in Cybersecurity Principles</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">06 — Contact</div>
+  <div class="contact-grid">
+    <div>
+      <div class="contact-intro">
+        <span class="hi">Let's</span><br>connect.
+      </div>
+      <p class="contact-text">
+        Open to internships, freelance design projects, and cybersecurity opportunities. Reach out — I respond fast.
+      </p>
+      <div class="contact-links">
+        <a href="tel:+919599624914" class="contact-link">
+          <span class="contact-link-icon">📞</span>
+          +91 9599624914
+        </a>
+        <a href="mailto:vardaan.saxena.cs27@iilm.edu" class="contact-link">
+          <span class="contact-link-icon">✉️</span>
+          vardaan.saxena.cs27@iilm.edu
+        </a>
+        <a href="https://linkedin.com/in/vardaan-saxena" target="_blank" class="contact-link">
+          <span class="contact-link-icon">🔗</span>
+          LinkedIn — Vardaan Saxena
+        </a>
+        <a href="#" class="contact-link">
+          <span class="contact-link-icon">📍</span>
+          Sahibabad, Ghaziabad, UP-201005
+        </a>
+      </div>
+    </div>
+    <div class="fade-in">
+      <div class="terminal">
+        <div class="terminal-header">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+          <span style="color: var(--muted); font-size: 12px; margin-left: 8px;">vardaan@portfolio:~</span>
+        </div>
+        <div class="terminal-body">
+          <div class="terminal-line">
+            <span class="prompt">$</span>
+            <span class="cmd">whoami</span>
+          </div>
+          <div class="output">Vardaan Saxena</div>
+          <div class="terminal-line" style="margin-top: 8px;">
+            <span class="prompt">$</span>
+            <span class="cmd">cat skills.txt</span>
+          </div>
+          <div class="output">Cybersecurity · Python · Java · C</div>
+          <div class="output">UI Design · MySQL · Git · DSA</div>
+          <div class="terminal-line" style="margin-top: 8px;">
+            <span class="prompt">$</span>
+            <span class="cmd">cat status.txt</span>
+          </div>
+          <div class="output" style="color: var(--accent);">✓ Open to opportunities</div>
+          <div class="terminal-line" style="margin-top: 8px;">
+            <span class="prompt">$</span>
+            <span class="cursor"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2025 Vardaan Saxena</span>
+  <span>B.Tech CSE · IILM University · Cybersecurity & Design</span>
+</footer>
+
+<script>
+  // Intersection Observer for fade-in animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 100);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Smooth active nav highlight
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(section => {
+      if (window.scrollY >= section.offsetTop - 120) {
+        current = section.getAttribute('id');
+      }
+    });
+    navLinks.forEach(link => {
+      link.style.color = '';
+      if (link.getAttribute('href') === '#' + current) {
+        link.style.color = 'var(--accent)';
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
